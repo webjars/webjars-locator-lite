@@ -55,7 +55,7 @@
             <dependency>
                 <groupId>org.junit</groupId>
                 <artifactId>junit-bom</artifactId>
-                <version>5.14.4</version>
+                <version>5.14.5</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -199,7 +199,7 @@
                     <dependency>
                         <groupId>com.jamesward</groupId>
                         <artifactId>skills</artifactId>
-                        <version>0.0.27</version>
+                        <version>0.0.29</version>
                     </dependency>
                 </dependencies>
             </plugin>
