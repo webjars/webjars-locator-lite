@@ -124,7 +124,7 @@ public class WebJarVersionLocator {
     public String path(final String webJarName, final String filePath) {
         final String version = version(webJarName);
 
-        if (notEmpty(version)) {
+        if (notEmpty(version) && !hasParentTraversal(filePath)) {
             if (filePath.startsWith(version)) {
                 return String.format("%s/%s", webJarName, filePath);
             } else {
@@ -149,6 +149,10 @@ public class WebJarVersionLocator {
      */
     @Nullable
     public String version(final String webJarName) {
+        if (hasParentTraversal(webJarName)) {
+            return null;
+        }
+
         final String cacheKey = CACHE_KEY_PREFIX + webJarName;
         final Optional<String> optionalVersion = cache.computeIfAbsent(cacheKey, (key) -> {
             final Properties properties = new Properties();
@@ -222,6 +226,10 @@ public class WebJarVersionLocator {
      */
     @Nullable
     public String groupId(final String webJarName) {
+        if (hasParentTraversal(webJarName)) {
+            return null;
+        }
+
         final String cacheKey = GROUPID_CACHE_KEY_PREFIX + webJarName;
         final Optional<String> optionalGroupId = cache.computeIfAbsent(cacheKey, (key) -> {
             // Try NPM-style WebJar first
@@ -284,6 +292,22 @@ public class WebJarVersionLocator {
 
     private boolean notEmpty(@Nullable final String str) {
         return str != null && !str.trim().isEmpty();
+    }
+
+    /**
+     * Rejects a {@code ".."} path segment, so a caller-supplied WebJar name or file path can't
+     * resolve outside the standard WebJar classpath location. {@link ClassLoader#getResource(String)}
+     * looks this up literally against a jar's entry table, where {@code ".."} can't match anything,
+     * but against an exploded (directory) classpath entry it resolves through the filesystem, where
+     * {@code ".."} does escape the WebJars directory.
+     */
+    boolean hasParentTraversal(final String path) {
+        for (final String segment : path.split("/")) {
+            if (segment.equals("..")) {
+                return true;
+            }
+        }
+        return false;
     }
 
 }

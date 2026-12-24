@@ -56,3 +56,24 @@ Code its tools are deferred; load them with ToolSearch (search for `javadocs`) b
   drop the edge case the fixture exists to cover.
 - **Releases:** `maven-release-plugin` plus `central-publishing-maven-plugin` (profile
   `sonatype-oss-release`, GPG signing). Never run a release or deploy in the maintenance routine.
+
+## Hostile input (adversarial review, 2026-12)
+
+Callers often map an HTTP path straight onto `webJarName`/`filePath` (serving `/webjars/**`), so both
+are attacker-controlled. `WebJarVersionLocator.version`, `groupId`, `path` and `fullPath` reject any
+input containing a `..` path segment before it reaches `ClassLoader.getResource`/`getResourceAsStream`:
+against a jar, `..` can't match any real entry, but against an exploded (directory) classpath — common
+in dev mode and some deploy layouts — it resolves through the filesystem and escapes the WebJars
+directory (verified locally: `../../../../secret/secret.txt` read a file outside an exploded
+`webjars/foo/1.0/` tree). Keep this guard (`hasParentTraversal`, package-private for testing) on every
+public method that takes a caller-supplied name or path, and keep a regression test for each.
+`webJarName`/`version` values that come only from `pom.properties`/`webjars-locator.properties`
+already on the classpath don't need it; they aren't attacker input.
+
+**Still open:** `version`/`groupId` cache every lookup by key, including a lookup that found nothing,
+with no eviction (`WebJarCacheDefault`'s `ConcurrentHashMap` sized by "classpath resources are
+immutable"). A caller that exposes either method to anonymous requests with attacker-chosen
+`webJarName` values (for example reflecting a URL segment) grows the cache without bound. This library
+has no request boundary of its own to rate-limit at; a caller that exposes one to the public internet
+needs its own cap (a bounded/LRU cache in front, or validating `webJarName` against a known allow-list
+before calling in). Re-check this when revisiting the cache.
