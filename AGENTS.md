@@ -10,14 +10,18 @@ general conventions.
 
 Follow the `zen-of-projects` Skill for general conventions, build/maintenance conventions, and the
 maintenance routine. For design, domain modeling, effects and testing strategy, follow `zen-of-james`.
-Both come from `com.jamesward:skills`; extract them with `./mvnw -q skillsjars:extract` into
-`.kiro/skills/`, and read the relevant ones before working.
+Both come from the `skills` MCP server; read the relevant ones before working.
 
 ## MCP
 
-`javadocs` (https://www.javadocs.dev/mcp), configured in `.mcp.json` / `.kiro/settings/mcp.json`. Use
-its `get_latest_version` for version lookups and its source/doc tools for API questions. In Claude
-Code its tools are deferred; load them with ToolSearch (search for `javadocs`) before using them.
+- `javadocs` (https://www.javadocs.dev/mcp): its `get_latest_version` for version lookups and its
+  source/doc tools for API questions.
+- `skills` (https://www.skillsjars.com/mcp?skill=com.jamesward:skills): serves the Skills above as
+  resources.
+
+Configured in `.mcp.json` / `.kiro/settings/mcp.json`. In Claude Code these tools are deferred; load
+them with ToolSearch (search for the server name). Scheduled routines don't load MCP skills as
+Skills; read them as resources with `ListMcpResourcesTool` / `ReadMcpResourceTool` (also deferred).
 
 ## Build & test
 
