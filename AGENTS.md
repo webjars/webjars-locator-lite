@@ -16,7 +16,7 @@ Both come from the `skills` MCP server; read the relevant ones before working.
 
 - `javadocs` (https://www.javadocs.dev/mcp): its `get_latest_version` for version lookups and its
   source/doc tools for API questions.
-- `skills` (https://www.skillsjars.com/mcp?skill=com.jamesward:skills): serves the Skills above as
+- `skills` (https://mcp.jamesward.com/): serves the Skills above as
   resources.
 
 Configured in `.mcp.json` / `.kiro/settings/mcp.json`. In Claude Code these tools are deferred; load
