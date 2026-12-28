@@ -65,7 +65,7 @@ Skills; read them as resources with `ListMcpResourcesTool` / `ReadMcpResourceToo
 
 Callers often map an HTTP path straight onto `webJarName`/`filePath` (serving `/webjars/**`), so both
 are attacker-controlled. `WebJarVersionLocator.version`, `groupId`, `path` and `fullPath` reject any
-input containing a `..` path segment before it reaches `ClassLoader.getResource`/`getResourceAsStream`:
+input containing a `..` path segment (split on `/` or `\`) before it reaches `ClassLoader.getResource`/`getResourceAsStream`:
 against a jar, `..` can't match any real entry, but against an exploded (directory) classpath — common
 in dev mode and some deploy layouts — it resolves through the filesystem and escapes the WebJars
 directory (verified locally: `../../../../secret/secret.txt` read a file outside an exploded

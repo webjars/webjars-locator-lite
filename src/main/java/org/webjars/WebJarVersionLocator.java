@@ -303,10 +303,11 @@ public class WebJarVersionLocator {
      * resolve outside the standard WebJar classpath location. {@link ClassLoader#getResource(String)}
      * looks this up literally against a jar's entry table, where {@code ".."} can't match anything,
      * but against an exploded (directory) classpath entry it resolves through the filesystem, where
-     * {@code ".."} does escape the WebJars directory.
+     * {@code ".."} does escape the WebJars directory. Both {@code /} and {@code \} count as
+     * separators, since a Windows filesystem treats {@code \} as one.
      */
     boolean hasParentTraversal(final String path) {
-        for (final String segment : path.split("/")) {
+        for (final String segment : path.split("[/\\\\]")) {
             if (segment.equals("..")) {
                 return true;
             }

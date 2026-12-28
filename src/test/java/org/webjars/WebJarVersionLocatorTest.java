@@ -139,6 +139,11 @@ class WebJarVersionLocatorTest {
     }
 
     @Test
+    void path_rejects_backslash_parent_directory_traversal_in_file_path() {
+        assertNull(new WebJarVersionLocator().path("bootstrap", "..\\..\\..\\..\\etc\\passwd"));
+    }
+
+    @Test
     void has_parent_traversal_detects_dot_dot_segments() {
         final WebJarVersionLocator webJarVersionLocator = new WebJarVersionLocator();
 
@@ -147,10 +152,14 @@ class WebJarVersionLocatorTest {
         assertEquals(true, webJarVersionLocator.hasParentTraversal("foo/.."));
         assertEquals(true, webJarVersionLocator.hasParentTraversal("foo/../bar"));
         assertEquals(true, webJarVersionLocator.hasParentTraversal("foo/../../bar"));
+        assertEquals(true, webJarVersionLocator.hasParentTraversal("..\\foo"));
+        assertEquals(true, webJarVersionLocator.hasParentTraversal("foo\\..\\bar"));
+        assertEquals(true, webJarVersionLocator.hasParentTraversal("foo/..\\bar"));
 
         assertEquals(false, webJarVersionLocator.hasParentTraversal("foo"));
         assertEquals(false, webJarVersionLocator.hasParentTraversal("foo/bar"));
         assertEquals(false, webJarVersionLocator.hasParentTraversal("foo..bar"));
+        assertEquals(false, webJarVersionLocator.hasParentTraversal("foo\\bar..baz"));
         assertEquals(false, webJarVersionLocator.hasParentTraversal("1.14.2+1"));
     }
 
