@@ -77,9 +77,11 @@ public class WebJarVersionLocator {
      *
      * <p><b>Note:</b> This method does not perform any checks if the resulting path references an existing file.
      *
+     * <p>Returns {@code null} if {@code webJarName} or {@code filePath} contains a {@code ".."} path segment.
+     *
      * @param webJarName The name of the WebJar, this is the directory in the standard WebJar classpath location, usually the same as the Maven artifact ID
      * @param filePath   The path to the file within the WebJar
-     * @return The versioned path to the file in the classpath, if a version has been found, otherwise {@code null}
+     * @return The versioned path to the file in the classpath, if a version has been found and neither argument contains a {@code ".."} segment, otherwise {@code null}
      * @see WebJarVersionLocator#path(String, String)
      * @see WebJarVersionLocator#WEBJARS_PATH_PREFIX
      */
@@ -114,9 +116,11 @@ public class WebJarVersionLocator {
      *
      * <p><b>Note:</b> This method does not perform any checks if the resulting path references an existing file.
      *
+     * <p>Returns {@code null} if {@code webJarName} or {@code filePath} contains a {@code ".."} path segment.
+     *
      * @param webJarName The name of the WebJar, this is the directory in the standard WebJar classpath location, usually the same as the Maven artifact ID
      * @param filePath   The path to the file within the WebJar
-     * @return The versioned path relative to the standard WebJar classpath location, if a version has been found, otherwise {@code null}
+     * @return The versioned path relative to the standard WebJar classpath location, if a version has been found and neither argument contains a {@code ".."} segment, otherwise {@code null}
      * @see WebJarVersionLocator#fullPath(String, String)
      * @see WebJarVersionLocator#WEBJARS_PATH_PREFIX
      */
@@ -124,7 +128,7 @@ public class WebJarVersionLocator {
     public String path(final String webJarName, final String filePath) {
         final String version = version(webJarName);
 
-        if (notEmpty(version)) {
+        if (notEmpty(version) && !hasParentTraversal(filePath)) {
             if (filePath.startsWith(version)) {
                 return String.format("%s/%s", webJarName, filePath);
             } else {
@@ -144,11 +148,15 @@ public class WebJarVersionLocator {
      * <p>Custom WebJars can be registered by using a {@code webjars-locator.properties} file. See {@link WebJarVersionLocator} for details.
      *
      * @param webJarName The name of the WebJar, this is the directory in the standard WebJar classpath location, usually the same as the Maven artifact ID
-     * @return The version of the WebJar, if found, otherwise {@code null}
+     * @return The version of the WebJar, if found, otherwise {@code null} (also when {@code webJarName} contains a {@code ".."} segment)
      * @see WebJarVersionLocator
      */
     @Nullable
     public String version(final String webJarName) {
+        if (hasParentTraversal(webJarName)) {
+            return null;
+        }
+
         final String cacheKey = CACHE_KEY_PREFIX + webJarName;
         final Optional<String> optionalVersion = cache.computeIfAbsent(cacheKey, (key) -> {
             final Properties properties = new Properties();
@@ -217,11 +225,15 @@ public class WebJarVersionLocator {
      * <p>Custom WebJars can be registered by using a {@code webjars-locator.properties} file. See {@link WebJarVersionLocator} for details.
      *
      * @param webJarName The name of the WebJar, this is the directory in the standard WebJar classpath location, usually the same as the Maven artifact ID
-     * @return The groupId of the WebJar, if found, otherwise {@code null}
+     * @return The groupId of the WebJar, if found, otherwise {@code null} (also when {@code webJarName} contains a {@code ".."} segment)
      * @see WebJarVersionLocator
      */
     @Nullable
     public String groupId(final String webJarName) {
+        if (hasParentTraversal(webJarName)) {
+            return null;
+        }
+
         final String cacheKey = GROUPID_CACHE_KEY_PREFIX + webJarName;
         final Optional<String> optionalGroupId = cache.computeIfAbsent(cacheKey, (key) -> {
             // Try NPM-style WebJar first
@@ -284,6 +296,22 @@ public class WebJarVersionLocator {
 
     private boolean notEmpty(@Nullable final String str) {
         return str != null && !str.trim().isEmpty();
+    }
+
+    /**
+     * Rejects a {@code ".."} path segment, so a caller-supplied WebJar name or file path can't
+     * resolve outside the standard WebJar classpath location. {@link ClassLoader#getResource(String)}
+     * looks this up literally against a jar's entry table, where {@code ".."} can't match anything,
+     * but against an exploded (directory) classpath entry it resolves through the filesystem, where
+     * {@code ".."} does escape the WebJars directory.
+     */
+    boolean hasParentTraversal(final String path) {
+        for (final String segment : path.split("/")) {
+            if (segment.equals("..")) {
+                return true;
+            }
+        }
+        return false;
     }
 
 }
