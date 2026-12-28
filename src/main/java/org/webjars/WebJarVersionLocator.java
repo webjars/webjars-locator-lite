@@ -77,9 +77,11 @@ public class WebJarVersionLocator {
      *
      * <p><b>Note:</b> This method does not perform any checks if the resulting path references an existing file.
      *
+     * <p>Returns {@code null} if {@code webJarName} or {@code filePath} contains a {@code ".."} path segment.
+     *
      * @param webJarName The name of the WebJar, this is the directory in the standard WebJar classpath location, usually the same as the Maven artifact ID
      * @param filePath   The path to the file within the WebJar
-     * @return The versioned path to the file in the classpath, if a version has been found, otherwise {@code null}
+     * @return The versioned path to the file in the classpath, if a version has been found and neither argument contains a {@code ".."} segment, otherwise {@code null}
      * @see WebJarVersionLocator#path(String, String)
      * @see WebJarVersionLocator#WEBJARS_PATH_PREFIX
      */
@@ -114,9 +116,11 @@ public class WebJarVersionLocator {
      *
      * <p><b>Note:</b> This method does not perform any checks if the resulting path references an existing file.
      *
+     * <p>Returns {@code null} if {@code webJarName} or {@code filePath} contains a {@code ".."} path segment.
+     *
      * @param webJarName The name of the WebJar, this is the directory in the standard WebJar classpath location, usually the same as the Maven artifact ID
      * @param filePath   The path to the file within the WebJar
-     * @return The versioned path relative to the standard WebJar classpath location, if a version has been found, otherwise {@code null}
+     * @return The versioned path relative to the standard WebJar classpath location, if a version has been found and neither argument contains a {@code ".."} segment, otherwise {@code null}
      * @see WebJarVersionLocator#fullPath(String, String)
      * @see WebJarVersionLocator#WEBJARS_PATH_PREFIX
      */
@@ -144,7 +148,7 @@ public class WebJarVersionLocator {
      * <p>Custom WebJars can be registered by using a {@code webjars-locator.properties} file. See {@link WebJarVersionLocator} for details.
      *
      * @param webJarName The name of the WebJar, this is the directory in the standard WebJar classpath location, usually the same as the Maven artifact ID
-     * @return The version of the WebJar, if found, otherwise {@code null}
+     * @return The version of the WebJar, if found, otherwise {@code null} (also when {@code webJarName} contains a {@code ".."} segment)
      * @see WebJarVersionLocator
      */
     @Nullable
@@ -221,7 +225,7 @@ public class WebJarVersionLocator {
      * <p>Custom WebJars can be registered by using a {@code webjars-locator.properties} file. See {@link WebJarVersionLocator} for details.
      *
      * @param webJarName The name of the WebJar, this is the directory in the standard WebJar classpath location, usually the same as the Maven artifact ID
-     * @return The groupId of the WebJar, if found, otherwise {@code null}
+     * @return The groupId of the WebJar, if found, otherwise {@code null} (also when {@code webJarName} contains a {@code ".."} segment)
      * @see WebJarVersionLocator
      */
     @Nullable
